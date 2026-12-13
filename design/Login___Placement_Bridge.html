@@ -1,0 +1,266 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Placement Bridge</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e1e19ba57fad1a6b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#00236F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E3A8A',
+        'light-on-primary-container': '#90A8FF',
+        'light-secondary': '#555D7E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D0D8FF',
+        'light-on-secondary-container': '#555E7F',
+        'light-tertiary': '#4B1C00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#6E2C00',
+        'light-on-tertiary-container': '#F39461',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B21',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#DAD9E1',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3FA',
+        'light-surface-container': '#EEEDF4',
+        'light-surface-container-high': '#E9E7EF',
+        'light-surface-container-highest': '#E3E1E9',
+        'light-on-surface': '#1A1B21',
+        'light-surface-variant': '#E1E1EF',
+        'light-on-surface-variant': '#444651',
+        'light-outline': '#757682',
+        'light-outline-variant': '#C5C5D3',
+        'light-inverse-surface': '#2F3036',
+        'light-inverse-on-surface': '#F1F0F7',
+        'light-inverse-primary': '#B6C4FF',
+        'dark-primary': '#B6C4FF',
+        'dark-on-primary': '#05297A',
+        'dark-primary-container': '#1E3A8A',
+        'dark-on-primary-container': '#90A8FF',
+        'dark-secondary': '#BDC5EB',
+        'dark-on-secondary': '#262F4D',
+        'dark-secondary-container': '#3D4565',
+        'dark-on-secondary-container': '#ABB4D9',
+        'dark-tertiary': '#FFB691',
+        'dark-on-tertiary': '#552000',
+        'dark-tertiary-container': '#6E2C00',
+        'dark-on-tertiary-container': '#F39461',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121318',
+        'dark-on-background': '#E3E1E9',
+        'dark-surface': '#121318',
+        'dark-surface-dim': '#121318',
+        'dark-surface-bright': '#38393F',
+        'dark-surface-container-lowest': '#0D0E13',
+        'dark-surface-container-low': '#1A1B21',
+        'dark-surface-container': '#1E1F25',
+        'dark-surface-container-high': '#292A2F',
+        'dark-surface-container-highest': '#34343A',
+        'dark-on-surface': '#E3E1E9',
+        'dark-surface-variant': '#444651',
+        'dark-on-surface-variant': '#C5C5D3',
+        'dark-outline': '#8F909D',
+        'dark-outline-variant': '#444651',
+        'dark-inverse-surface': '#E3E1E9',
+        'dark-inverse-on-surface': '#2F3036',
+        'dark-inverse-primary': '#4059AA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Jost"', 'sans-serif'],
+        'headline': ['"Jost"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Jost:wght@600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left Institutional Brand Panel -->
+    <aside class="lg:col-span-5 bg-light-primary text-light-on-primary p-10 lg:p-14 flex flex-col justify-between min-h-screen">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded bg-light-primary-container flex items-center justify-center border border-light-on-primary-container/30">
+          <span class="material-symbols-outlined text-light-on-primary text-[22px]" aria-hidden="true">school</span>
+        </div>
+        <div>
+          <p class="font-headline text-title-lg text-light-on-primary" data-design-text-token="title-lg">Placement Bridge</p>
+          <p class="text-label-sm text-light-on-primary-container" data-design-text-token="label-sm">Intelligence System</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-6 max-w-md my-12">
+        <h1 class="font-headline text-display-lg text-light-on-primary text-balance" data-design-text-token="display-lg">
+          Data-driven campus placement readiness.
+        </h1>
+        <p class="text-body-lg text-light-on-primary/85 text-pretty" data-design-text-token="body-lg">
+          Connect students, Training &amp; Placement Officers, and administrators with transparent eligibility checks, skill-gap diagnostics, and AI-guided interview preparation.
+        </p>
+
+        <div class="grid grid-cols-1 gap-4 pt-4 border-t border-light-on-primary/20">
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-light-on-primary-container text-[20px] mt-0.5" aria-hidden="true">verified_user</span>
+            <div>
+              <p class="text-label-lg text-light-on-primary" data-design-text-token="label-lg">Rule-Based Eligibility Engine</p>
+              <p class="text-body-md text-light-on-primary/80" data-design-text-token="body-md">Instant CGPA, branch, and backlog verification against verified company criteria.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-light-on-primary-container text-[20px] mt-0.5" aria-hidden="true">psychology</span>
+            <div>
+              <p class="text-label-lg text-light-on-primary" data-design-text-token="label-lg">Gemini AI Mock Interviews &amp; Resume Scoring</p>
+              <p class="text-body-md text-light-on-primary/80" data-design-text-token="body-md">Structured feedback on technical depth, clarity, and missing keywords.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-label-sm text-light-on-primary/75" data-design-text-token="label-sm">
+        Role-based access control · Student, TPO &amp; Admin Portals
+      </p>
+    </aside>
+
+    <!-- Right Sign-In Form Surface -->
+    <main class="lg:col-span-7 flex items-center justify-center p-8 lg:p-16 bg-light-surface">
+      <div class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-8 flex flex-col gap-6">
+        <header class="flex flex-col gap-1.5">
+          <h2 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Sign in to your portal</h2>
+          <p class="text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+            Enter your institutional credentials to continue.
+          </p>
+        </header>
+
+        <!-- Role Selector Tabs (Visual Indicator for Portal Context) -->
+        <div class="grid grid-cols-3 gap-2 p-1 rounded bg-light-surface-container-low border border-light-outline-variant" role="tablist" aria-label="Portal role">
+          <button type="button" role="tab" aria-selected="true" class="py-2 px-3 rounded bg-light-surface-container-lowest text-light-primary font-label text-label-sm border border-light-outline-variant">
+            <span data-design-text-token="label-sm">Student</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="py-2 px-3 rounded text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">
+            <span data-design-text-token="label-sm">TPO</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="py-2 px-3 rounded text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">
+            <span data-design-text-token="label-sm">Admin</span>
+          </button>
+        </div>
+
+        <form class="flex flex-col gap-5" action="#" method="post">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="email" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-lg" class="text-label-lg text-light-on-surface">Email Address</span>
+            <input type="email" required placeholder="arjun.mehta@college.edu" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 outline-none transition-colors duration-state-change">
+          </label>
+
+          <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="text-label-lg text-light-on-surface">Password</span>
+              <a href="#forgot-password" class="text-label-sm text-light-primary hover:underline" data-design-text-token="label-sm">Forgot password?</a>
+            </div>
+            <div class="relative flex items-center">
+              <input id="password-input" type="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 pr-11 text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 outline-none transition-colors duration-state-change">
+              <button type="button" aria-label="Toggle password visibility" onclick="const i=document.getElementById(&#39;password-input&#39;);i.type=i.type===&#39;password&#39;?&#39;text&#39;:&#39;password&#39;;" class="absolute right-3 text-light-on-surface-variant hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <div class="flex items-center justify-between">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <span class="text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Keep me signed in</span>
+            </label>
+          </div>
+
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Sign In to Portal</span>
+          </button>
+        </form>
+
+        <footer class="pt-4 border-t border-light-outline-variant flex flex-col gap-2 text-center">
+          <p class="text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+            New engineering student?
+            <a href="#register" class="text-light-primary font-label hover:underline" data-design-text-token="label-lg">Create Student Account</a>
+          </p>
+          <p class="text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+            Admin &amp; TPO accounts are provisioned securely by system administrators.
+          </p>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

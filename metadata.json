@@ -1,0 +1,6 @@
+{
+  "name": "Placement Bridge",
+  "description": "Data-driven campus placement readiness system connecting students, Training & Placement Officers, and administrators with rule-based eligibility checks, skill-gap diagnostics, and Gemini AI mock interviews and resume scoring.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

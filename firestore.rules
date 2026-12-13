@@ -1,0 +1,419 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Primitive Helpers
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'apoorvanagesh18@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isTpo() {
+      return isAdmin() || (isVerified() && exists(/databases/$(database)/documents/tpos/$(request.auth.uid)));
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidBranch(branch) {
+      return branch in ['CSE', 'IT', 'ECE', 'EEE', 'ME', 'CE', 'AI-DS'];
+    }
+
+    function isValidStringList(arr, maxItems) {
+      return arr is list && arr.size() <= maxItems && (arr.size() == 0 || arr[0] is string);
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'department', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'department', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && isValidString(data.email, 3, 160)
+        && isValidString(data.displayName, 1, 120)
+        && data.role in ['student', 'tpo', 'admin']
+        && isValidString(data.department, 0, 64)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRoleGrant(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'grantedBy', 'grantedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedBy', 'grantedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && isValidString(data.email, 3, 160)
+        && isValidId(data.grantedBy)
+        && data.grantedAt is timestamp;
+    }
+
+    function isValidStudentProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'fullName', 'email', 'rollNumber', 'branch',
+          'graduationYear', 'cgpa', 'activeBacklogs', 'skills',
+          'targetRoles', 'resumeSummary', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'fullName', 'email', 'rollNumber', 'branch',
+          'graduationYear', 'cgpa', 'activeBacklogs', 'skills',
+          'targetRoles', 'resumeSummary', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && isValidString(data.fullName, 2, 120)
+        && isValidString(data.email, 3, 160)
+        && isValidString(data.rollNumber, 2, 32)
+        && isValidBranch(data.branch)
+        && data.graduationYear is int
+        && data.graduationYear >= 2020 && data.graduationYear <= 2035
+        && data.cgpa is number
+        && data.cgpa >= 0 && data.cgpa <= 10
+        && data.activeBacklogs is int
+        && data.activeBacklogs >= 0 && data.activeBacklogs <= 20
+        && isValidStringList(data.skills, 20)
+        && isValidStringList(data.targetRoles, 10)
+        && isValidString(data.resumeSummary, 0, 6000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPlacementDrive(data, driveId) {
+      return data.keys().hasAll([
+          'driveId', 'companyName', 'roleTitle', 'ctcLpa', 'location',
+          'deadline', 'description', 'minCgpa', 'maxBacklogs',
+          'allowedBranches', 'requiredSkills', 'status', 'createdBy',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'driveId', 'companyName', 'roleTitle', 'ctcLpa', 'location',
+          'deadline', 'description', 'minCgpa', 'maxBacklogs',
+          'allowedBranches', 'requiredSkills', 'status', 'createdBy',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.driveId)
+        && data.driveId == driveId
+        && isValidString(data.companyName, 2, 120)
+        && isValidString(data.roleTitle, 2, 120)
+        && data.ctcLpa is number && data.ctcLpa >= 0 && data.ctcLpa <= 250
+        && isValidString(data.location, 2, 100)
+        && isValidString(data.deadline, 4, 32)
+        && isValidString(data.description, 4, 2000)
+        && data.minCgpa is number && data.minCgpa >= 0 && data.minCgpa <= 10
+        && data.maxBacklogs is int && data.maxBacklogs >= 0 && data.maxBacklogs <= 20
+        && isValidStringList(data.allowedBranches, 10)
+        && isValidStringList(data.requiredSkills, 15)
+        && data.status in ['open', 'closed', 'archived']
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDriveApplication(data, applicationId) {
+      return data.keys().hasAll([
+          'applicationId', 'driveId', 'companyName', 'roleTitle',
+          'studentUid', 'studentName', 'studentEmail', 'rollNumber',
+          'branch', 'cgpa', 'activeBacklogs', 'eligibilityPassed',
+          'eligibilitySummary', 'stage', 'appliedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'applicationId', 'driveId', 'companyName', 'roleTitle',
+          'studentUid', 'studentName', 'studentEmail', 'rollNumber',
+          'branch', 'cgpa', 'activeBacklogs', 'eligibilityPassed',
+          'eligibilitySummary', 'stage', 'appliedAt', 'updatedAt'
+        ])
+        && isValidId(data.applicationId)
+        && data.applicationId == applicationId
+        && isValidId(data.driveId)
+        && isValidString(data.companyName, 2, 120)
+        && isValidString(data.roleTitle, 2, 120)
+        && isValidId(data.studentUid)
+        && isValidString(data.studentName, 2, 120)
+        && isValidString(data.studentEmail, 3, 160)
+        && isValidString(data.rollNumber, 2, 32)
+        && isValidBranch(data.branch)
+        && data.cgpa is number && data.cgpa >= 0 && data.cgpa <= 10
+        && data.activeBacklogs is int && data.activeBacklogs >= 0 && data.activeBacklogs <= 20
+        && data.eligibilityPassed is bool
+        && isValidString(data.eligibilitySummary, 2, 300)
+        && data.stage in ['applied', 'shortlisted', 'interviewing', 'offered', 'rejected', 'withdrawn']
+        && data.appliedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResumeAnalysis(data, analysisId) {
+      return data.keys().hasAll([
+          'analysisId', 'studentUid', 'targetRole', 'overallScore',
+          'technicalDepthScore', 'clarityScore', 'atsCompatibilityScore',
+          'matchedKeywords', 'missingKeywords', 'strengths',
+          'improvements', 'summary', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'analysisId', 'studentUid', 'targetRole', 'overallScore',
+          'technicalDepthScore', 'clarityScore', 'atsCompatibilityScore',
+          'matchedKeywords', 'missingKeywords', 'strengths',
+          'improvements', 'summary', 'createdAt'
+        ])
+        && isValidId(data.analysisId)
+        && data.analysisId == analysisId
+        && isValidId(data.studentUid)
+        && isValidString(data.targetRole, 2, 120)
+        && data.overallScore is int && data.overallScore >= 0 && data.overallScore <= 100
+        && data.technicalDepthScore is int && data.technicalDepthScore >= 0 && data.technicalDepthScore <= 100
+        && data.clarityScore is int && data.clarityScore >= 0 && data.clarityScore <= 100
+        && data.atsCompatibilityScore is int && data.atsCompatibilityScore >= 0 && data.atsCompatibilityScore <= 100
+        && isValidStringList(data.matchedKeywords, 25)
+        && isValidStringList(data.missingKeywords, 25)
+        && isValidStringList(data.strengths, 10)
+        && isValidStringList(data.improvements, 10)
+        && isValidString(data.summary, 2, 1500)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidInterviewSession(data, sessionId) {
+      return data.keys().hasAll([
+          'sessionId', 'studentUid', 'targetRole', 'roundType',
+          'questionCount', 'overallScore', 'technicalDepthScore',
+          'clarityScore', 'communicationFeedback', 'keyStrengths',
+          'focusAreas', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'sessionId', 'studentUid', 'targetRole', 'roundType',
+          'questionCount', 'overallScore', 'technicalDepthScore',
+          'clarityScore', 'communicationFeedback', 'keyStrengths',
+          'focusAreas', 'createdAt'
+        ])
+        && isValidId(data.sessionId)
+        && data.sessionId == sessionId
+        && isValidId(data.studentUid)
+        && isValidString(data.targetRole, 2, 120)
+        && isValidString(data.roundType, 2, 64)
+        && data.questionCount is int && data.questionCount >= 1 && data.questionCount <= 25
+        && data.overallScore is int && data.overallScore >= 0 && data.overallScore <= 100
+        && data.technicalDepthScore is int && data.technicalDepthScore >= 0 && data.technicalDepthScore <= 100
+        && data.clarityScore is int && data.clarityScore >= 0 && data.clarityScore <= 100
+        && isValidString(data.communicationFeedback, 2, 1500)
+        && isValidStringList(data.keyStrengths, 10)
+        && isValidStringList(data.focusAreas, 10)
+        && data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Match Rules
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isTpo() || isAdmin());
+      allow list: if isVerified() && (isAdmin() || isTpo() || resource.data.uid == request.auth.uid);
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (incoming().role == 'student' || isBootstrappedAdmin());
+      allow update: if isValidId(userId)
+        && isVerified()
+        && isValidUserAccount(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isOwner(userId)
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'department', 'updatedAt']))
+          || (isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'department', 'displayName', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isAdmin()
+        && isValidRoleGrant(incoming(), userId)
+        && incoming().grantedBy == request.auth.uid
+        && incoming().grantedAt == request.time;
+      allow update: if isValidId(userId)
+        && isAdmin()
+        && isValidRoleGrant(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().grantedBy == request.auth.uid
+        && incoming().grantedAt == request.time;
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /tpos/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isAdmin()
+        && isValidRoleGrant(incoming(), userId)
+        && incoming().grantedBy == request.auth.uid
+        && incoming().grantedAt == request.time;
+      allow update: if isValidId(userId)
+        && isAdmin()
+        && isValidRoleGrant(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().grantedBy == request.auth.uid
+        && incoming().grantedAt == request.time;
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /studentProfiles/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isTpo() || isAdmin());
+      allow list: if isVerified() && (isTpo() || isAdmin() || resource.data.uid == request.auth.uid);
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidStudentProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerified()
+        && isValidStudentProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isOwner(userId)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'rollNumber', 'branch', 'graduationYear',
+              'cgpa', 'activeBacklogs', 'skills', 'targetRoles',
+              'resumeSummary', 'updatedAt'
+            ]))
+          || isAdmin()
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /drives/{driveId} {
+      allow get: if isValidId(driveId) && isVerified();
+      allow list: if isVerified() && resource.data.status in ['open', 'closed', 'archived'];
+      allow create: if isValidId(driveId)
+        && (isTpo() || isAdmin())
+        && isValidPlacementDrive(incoming(), driveId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(driveId)
+        && (isTpo() || isAdmin())
+        && isValidPlacementDrive(incoming(), driveId)
+        && incoming().driveId == existing().driveId
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().status != 'archived' || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'companyName', 'roleTitle', 'ctcLpa', 'location',
+          'deadline', 'description', 'minCgpa', 'maxBacklogs',
+          'allowedBranches', 'requiredSkills', 'status', 'updatedAt'
+        ]);
+      allow delete: if isValidId(driveId) && isAdmin();
+    }
+
+    match /applications/{applicationId} {
+      allow get: if isValidId(applicationId)
+        && isVerified()
+        && (existing().studentUid == request.auth.uid || isTpo() || isAdmin());
+      allow list: if isVerified()
+        && (isTpo() || isAdmin() || resource.data.studentUid == request.auth.uid);
+      allow create: if isValidId(applicationId)
+        && isVerified()
+        && isValidDriveApplication(incoming(), applicationId)
+        && incoming().studentUid == request.auth.uid
+        && incoming().stage == 'applied'
+        && incoming().appliedAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/drives/$(incoming().driveId));
+      allow update: if isValidId(applicationId)
+        && isVerified()
+        && isValidDriveApplication(incoming(), applicationId)
+        && incoming().applicationId == existing().applicationId
+        && incoming().driveId == existing().driveId
+        && incoming().studentUid == existing().studentUid
+        && incoming().appliedAt == existing().appliedAt
+        && incoming().updatedAt == request.time
+        && (
+          (existing().studentUid == request.auth.uid
+            && existing().stage == 'applied'
+            && incoming().stage == 'withdrawn'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['stage', 'updatedAt']))
+          || (isTpo()
+            && !(existing().stage in ['withdrawn', 'offered', 'rejected'])
+            && incoming().diff(existing()).affectedKeys().hasOnly(['stage', 'updatedAt']))
+          || isAdmin()
+        );
+      allow delete: if isValidId(applicationId) && isAdmin();
+    }
+
+    match /resumeAnalyses/{analysisId} {
+      allow get: if isValidId(analysisId)
+        && isVerified()
+        && (existing().studentUid == request.auth.uid || isAdmin());
+      allow list: if isVerified()
+        && (isAdmin() || resource.data.studentUid == request.auth.uid);
+      allow create: if isValidId(analysisId)
+        && isVerified()
+        && isValidResumeAnalysis(incoming(), analysisId)
+        && incoming().studentUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(analysisId)
+        && isVerified()
+        && (existing().studentUid == request.auth.uid || isAdmin());
+    }
+
+    match /interviewSessions/{sessionId} {
+      allow get: if isValidId(sessionId)
+        && isVerified()
+        && (existing().studentUid == request.auth.uid || isAdmin());
+      allow list: if isVerified()
+        && (isAdmin() || resource.data.studentUid == request.auth.uid);
+      allow create: if isValidId(sessionId)
+        && isVerified()
+        && isValidInterviewSession(incoming(), sessionId)
+        && incoming().studentUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(sessionId)
+        && isVerified()
+        && (existing().studentUid == request.auth.uid || isAdmin());
+    }
+  }
+}

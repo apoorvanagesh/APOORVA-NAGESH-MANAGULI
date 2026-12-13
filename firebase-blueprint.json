@@ -1,0 +1,174 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Institutional portal account and role assignment",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["student", "tpo", "admin"] },
+        "department": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "RoleGrant": {
+      "title": "RoleGrant",
+      "description": "Explicit RBAC grant document for admin or tpo privileges",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "grantedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedBy", "grantedAt"]
+    },
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Academic record, verified skills, and placement readiness profile for a student",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "rollNumber": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[A-Za-z0-9\\-]+$" },
+        "branch": { "type": "string", "enum": ["CSE", "IT", "ECE", "EEE", "ME", "CE", "AI-DS"] },
+        "graduationYear": { "type": "integer" },
+        "cgpa": { "type": "number" },
+        "activeBacklogs": { "type": "integer" },
+        "skills": { "type": "array", "description": "Up to 20 technical skills" },
+        "targetRoles": { "type": "array", "description": "Up to 10 target job roles" },
+        "resumeSummary": { "type": "string", "maxLength": 6000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "rollNumber", "branch", "graduationYear", "cgpa", "activeBacklogs", "skills", "targetRoles", "resumeSummary", "createdAt", "updatedAt"]
+    },
+    "PlacementDrive": {
+      "title": "PlacementDrive",
+      "description": "Campus recruitment drive with rule-based eligibility thresholds",
+      "type": "object",
+      "properties": {
+        "driveId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "roleTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "ctcLpa": { "type": "number" },
+        "location": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "deadline": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "description": { "type": "string", "minLength": 4, "maxLength": 2000 },
+        "minCgpa": { "type": "number" },
+        "maxBacklogs": { "type": "integer" },
+        "allowedBranches": { "type": "array", "description": "Up to 10 allowed branch codes" },
+        "requiredSkills": { "type": "array", "description": "Up to 15 required skills" },
+        "status": { "type": "string", "enum": ["open", "closed", "archived"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["driveId", "companyName", "roleTitle", "ctcLpa", "location", "deadline", "description", "minCgpa", "maxBacklogs", "allowedBranches", "requiredSkills", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "DriveApplication": {
+      "title": "DriveApplication",
+      "description": "Student application submitted to a verified placement drive",
+      "type": "object",
+      "properties": {
+        "applicationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "driveId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "roleTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "studentEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "rollNumber": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "branch": { "type": "string", "enum": ["CSE", "IT", "ECE", "EEE", "ME", "CE", "AI-DS"] },
+        "cgpa": { "type": "number" },
+        "activeBacklogs": { "type": "integer" },
+        "eligibilityPassed": { "type": "boolean" },
+        "eligibilitySummary": { "type": "string", "maxLength": 300 },
+        "stage": { "type": "string", "enum": ["applied", "shortlisted", "interviewing", "offered", "rejected", "withdrawn"] },
+        "appliedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicationId", "driveId", "companyName", "roleTitle", "studentUid", "studentName", "studentEmail", "rollNumber", "branch", "cgpa", "activeBacklogs", "eligibilityPassed", "eligibilitySummary", "stage", "appliedAt", "updatedAt"]
+    },
+    "ResumeAnalysis": {
+      "title": "ResumeAnalysis",
+      "description": "AI-generated resume score and keyword diagnostics",
+      "type": "object",
+      "properties": {
+        "analysisId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetRole": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "overallScore": { "type": "integer" },
+        "technicalDepthScore": { "type": "integer" },
+        "clarityScore": { "type": "integer" },
+        "atsCompatibilityScore": { "type": "integer" },
+        "matchedKeywords": { "type": "array" },
+        "missingKeywords": { "type": "array" },
+        "strengths": { "type": "array" },
+        "improvements": { "type": "array" },
+        "summary": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["analysisId", "studentUid", "targetRole", "overallScore", "technicalDepthScore", "clarityScore", "atsCompatibilityScore", "matchedKeywords", "missingKeywords", "strengths", "improvements", "summary", "createdAt"]
+    },
+    "InterviewSession": {
+      "title": "InterviewSession",
+      "description": "AI mock interview session evaluation",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetRole": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "roundType": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "questionCount": { "type": "integer" },
+        "overallScore": { "type": "integer" },
+        "technicalDepthScore": { "type": "integer" },
+        "clarityScore": { "type": "integer" },
+        "communicationFeedback": { "type": "string", "maxLength": 1500 },
+        "keyStrengths": { "type": "array" },
+        "focusAreas": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "studentUid", "targetRole", "roundType", "questionCount", "overallScore", "technicalDepthScore", "clarityScore", "communicationFeedback", "keyStrengths", "focusAreas", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User accounts with RBAC roles"
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/RoleGrant" },
+      "description": "Admin role grants"
+    },
+    "/tpos/{userId}": {
+      "schema": { "$ref": "#/entities/RoleGrant" },
+      "description": "TPO role grants"
+    },
+    "/studentProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Student academic credentials and skill diagnostics"
+    },
+    "/drives/{driveId}": {
+      "schema": { "$ref": "#/entities/PlacementDrive" },
+      "description": "Company placement drives and eligibility rules"
+    },
+    "/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/DriveApplication" },
+      "description": "Student applications to placement drives"
+    },
+    "/resumeAnalyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/ResumeAnalysis" },
+      "description": "Saved Gemini AI resume analyses"
+    },
+    "/interviewSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/InterviewSession" },
+      "description": "Saved Gemini AI mock interview scorecards"
+    }
+  }
+}
